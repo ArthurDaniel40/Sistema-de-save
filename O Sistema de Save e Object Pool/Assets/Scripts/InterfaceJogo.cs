@@ -10,6 +10,7 @@ public class InterfaceJogo : MonoBehaviour
     public Text placar, resultado, aviso;
     Jogo jogo;
     Fase fase;
+    SaveSlotsMenu menuSlots;
 
     void Start()
     {
@@ -29,44 +30,51 @@ public class InterfaceJogo : MonoBehaviour
         else if (entradaUI.actionsAsset == null) entradaUI.AssignDefaultActions();
 
         jogo = Jogo.Obter();
+        menuSlots = FindFirstObjectByType<SaveSlotsMenu>(FindObjectsInactive.Include);
 
         if (novo)
         {
             if (continuar)
-                continuar.gameObject.SetActive(SaveSystem.Ler(0, out _) != null);
+                continuar.gameObject.SetActive(SaveSystem.LerAutosave(out _) != null);
 
-            if (carregar)
-                carregar.interactable = SaveSystem.Ler(1, out _) != null;
+            // O seletor pode ser aberto mesmo quando os três espaços estão vazios.
+            if (carregar) carregar.interactable = true;
         }
         else
         {
             fase = Fase.Atual;
             if (!fase) return;
 
-            if (carregar)
-                carregar.interactable = SaveSystem.Ler(1, out _) != null;
-
+            if (carregar) carregar.interactable = true;
             EventosJogo.Mudou += Atualizar;
             Atualizar();
         }
     }
 
-    // Métodos públicos usados diretamente nos eventos On Click dos botões.
+    // Estes métodos estão ligados aos botões nas cenas.
     public void ContinuarJogo() => Ler(0);
     public void IniciarNovoJogo() => jogo.Novo();
-    public void CarregarJogo() => Ler(1);
+    public void CarregarJogo() => AbrirMenuSlots(false);
     public void SairDoJogo() => Sair();
-
-    public void SalvarJogo()
-    {
-        if (!fase) return;
-        fase.Aviso(SaveSystem.Salvar(jogo.marco, true)
-            ? "Jogo salvo" : "Falha ao salvar");
-    }
+    public void SalvarJogo() => AbrirMenuSlots(true);
 
     public void VoltarAoMenu()
     {
         if (jogo) jogo.Ir("MenuPrincipal");
+    }
+
+    void AbrirMenuSlots(bool modoSalvar)
+    {
+        if (menuSlots)
+        {
+            menuSlots.Abrir(modoSalvar, jogo, fase);
+            return;
+        }
+
+        const string erro = "O menu de slots não foi encontrado nesta cena.";
+        if (fase) fase.Aviso(erro);
+        else if (aviso) aviso.text = erro;
+        else Debug.LogWarning(erro);
     }
 
     void Ler(int slot)
@@ -81,12 +89,15 @@ public class InterfaceJogo : MonoBehaviour
 
     void Atualizar()
     {
-        painelPausa.SetActive(fase.pausa);
-        painelVitoria.SetActive(fase.venceu);
+        if (!fase) return;
+        if (painelPausa) painelPausa.SetActive(fase.pausa);
+        if (painelVitoria) painelVitoria.SetActive(fase.venceu);
+
         string conta = $"Moedas {fase.coletadas.Count}/{fase.moedas.Length}     Pontos {fase.pontos}/{fase.maximo}";
-        placar.text = fase.gameObject.scene.name + "     " + conta;
-        aviso.text = fase.mensagem;
-        if (fase.venceu)
+        if (placar) placar.text = fase.gameObject.scene.name + "     " + conta;
+        if (aviso) aviso.text = fase.mensagem;
+
+        if (fase.venceu && resultado)
             resultado.text = (string.IsNullOrEmpty(fase.proximaFase) ? "Jogo concluído!" : "Fase concluída!")
                 + "\n\n" + conta + "\n\nEnter para " + (string.IsNullOrEmpty(fase.proximaFase) ? "voltar ao menu" : "avançar");
     }
