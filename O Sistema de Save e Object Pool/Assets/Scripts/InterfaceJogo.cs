@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 
 public class InterfaceJogo : MonoBehaviour
@@ -14,33 +15,68 @@ public class InterfaceJogo : MonoBehaviour
     {
         foreach (var texto in FindObjectsByType<Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             if (!texto.font) texto.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+        // Mantém apenas o módulo compatível com o Input System ativo no projeto.
+        var entradaAntiga = GetComponent<StandaloneInputModule>();
+        if (entradaAntiga)
+        {
+            entradaAntiga.enabled = false;
+            Destroy(entradaAntiga);
+        }
+
+        var entradaUI = GetComponent<InputSystemUIInputModule>();
+        if (!entradaUI) entradaUI = gameObject.AddComponent<InputSystemUIInputModule>();
+        else if (entradaUI.actionsAsset == null) entradaUI.AssignDefaultActions();
+
         jogo = Jogo.Obter();
-        if (!GetComponent<InputSystemUIInputModule>()) gameObject.AddComponent<InputSystemUIInputModule>();
+
         if (novo)
         {
-            continuar.gameObject.SetActive(SaveSystem.Ler(0, out _) != null);
-            continuar.onClick.AddListener(() => Ler(0));
-            novo.onClick.AddListener(jogo.Novo);
-            sair.onClick.AddListener(Sair);
+            if (continuar)
+                continuar.gameObject.SetActive(SaveSystem.Ler(0, out _) != null);
+
+            if (carregar)
+                carregar.interactable = SaveSystem.Ler(1, out _) != null;
         }
         else
         {
             fase = Fase.Atual;
             if (!fase) return;
-            salvar.onClick.AddListener(() => fase.Aviso(SaveSystem.Salvar(jogo.marco, true)
-                ? "Jogo salvo" : "Falha ao salvar"));
-            menu.onClick.AddListener(() => jogo.Ir("MenuPrincipal"));
+
+            if (carregar)
+                carregar.interactable = SaveSystem.Ler(1, out _) != null;
+
             EventosJogo.Mudou += Atualizar;
             Atualizar();
         }
-        carregar.onClick.AddListener(() => Ler(1));
+    }
+
+    // Métodos públicos usados diretamente nos eventos On Click dos botões.
+    public void ContinuarJogo() => Ler(0);
+    public void IniciarNovoJogo() => jogo.Novo();
+    public void CarregarJogo() => Ler(1);
+    public void SairDoJogo() => Sair();
+
+    public void SalvarJogo()
+    {
+        if (!fase) return;
+        fase.Aviso(SaveSystem.Salvar(jogo.marco, true)
+            ? "Jogo salvo" : "Falha ao salvar");
+    }
+
+    public void VoltarAoMenu()
+    {
+        if (jogo) jogo.Ir("MenuPrincipal");
     }
 
     void Ler(int slot)
     {
         if (jogo.Carregar(slot)) return;
+
         const string erro = "Save inexistente ou inválido.";
-        if (fase) fase.Aviso(erro); else aviso.text = erro;
+        if (fase) fase.Aviso(erro);
+        else if (aviso) aviso.text = erro;
+        else Debug.LogWarning(erro);
     }
 
     void Atualizar()
@@ -56,6 +92,7 @@ public class InterfaceJogo : MonoBehaviour
     }
 
     void OnDestroy() => EventosJogo.Mudou -= Atualizar;
+
     void Sair()
     {
         Application.Quit();
