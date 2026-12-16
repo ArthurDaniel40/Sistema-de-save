@@ -41,12 +41,14 @@ public class Jogo : MonoBehaviour
         Ir(marco.fase);
     }
 
+    // Slot 0 representa o autosave; Slots 1, 2 e 3 são os manuais.
     public bool Carregar(int slot)
     {
+        if (slot < 0 || slot > 3) return false;
         var dados = SaveSystem.Ler(slot, out var bytes);
         if (dados == null) return false;
         marco = dados;
-        copiaPendente = slot == 1 ? bytes : null;
+        copiaPendente = slot == 0 ? null : bytes;
         Ir(marco.fase);
         return true;
     }
