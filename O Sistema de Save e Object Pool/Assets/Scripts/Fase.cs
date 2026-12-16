@@ -127,14 +127,14 @@ public class Fase : MonoBehaviour
         if (!jogo.marco.checkpoint && checkpoint.bounds.Intersects(motor.bounds))
         {
             jogo.marco = Capturar(false);
-            Aviso(SaveSystem.Salvar(jogo.marco) ? "Checkpoint salvo" : "Falha ao gravar checkpoint");
+            Aviso(SaveSystem.SalvarAutosave(jogo.marco) ? "Checkpoint salvo" : "Falha ao gravar checkpoint");
         }
         if (vitoria.bounds.Intersects(motor.bounds))
         {
             venceu = true;
             Time.timeScale = 0;
             jogo.marco = string.IsNullOrEmpty(proximaFase) ? Capturar(true) : new SaveData(proximaFase);
-            Aviso(SaveSystem.Salvar(jogo.marco) ? "" : "Falha ao gravar autosave");
+            Aviso(SaveSystem.SalvarAutosave(jogo.marco) ? "" : "Falha ao gravar autosave");
         }
     }
 

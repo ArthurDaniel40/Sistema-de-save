@@ -14,7 +14,22 @@ Cenas/Fase01 e Fase02
 - Cenas/MenuPrincipal e GUI > Canvas. Edite os textos, imagens e RectTransforms. Ative temporariamente Pausa ou Vitória para editar os painéis da GUI. No Play o script controla sua visibilidade. Os botões são vinculados por InterfaceJogo em EventSystem.
 - Assets/InputSystem_Actions > Player controla movimento, pulo, corrida e ataque. F é uma ligação adicional em Robo.cs. Pausa e avanço estão em Fase.cs.
 
-SAVE
-save0.dat e save1.dat em Application.persistentDataPath. O manual grava o início ou o último checkpoint, mesmo depois de novas coletas. Novo Jogo começa do zero sem apagar o slot manual. Ao vencer a primeira fase o autosave aponta para o início da segunda. Na vitória final ele registra o placar e reabre o encerramento. A chave local protege contra edição casual.
-Teste na primeira fase: pegue uma pequena e uma grande, cruze a faixa azul, pegue mais uma e salve na pausa. Carregue na mesma fase. Confira 2 moedas, 4 pontos e reaparecimento da moeda posterior. Caia, feche e reabra para testar o autosave. A faixa verde conclui a fase.
+SAVE E SLOTS
+O jogo possui um autosave independente e três espaços de salvamento manual.
+- autosave.dat: grava o progresso automático no início/último checkpoint e nos momentos já previstos pelo jogo.
+- save1.dat, save2.dat e save3.dat: três slots manuais independentes.
+- No menu principal, Continuar carrega o autosave. Carregar Jogo abre os três slots.
+- Durante uma fase, Salvar Jogo permite escolher o slot manual. Carregar Jogo permite carregar um dos três slots.
+- Slots ocupados podem ser substituídos ou apagados, sempre com confirmação.
+- Cada slot mostra a fase, o marco de progresso, moedas, pontos e data/hora do salvamento.
+- Um slot manual mantém o progresso do marco salvo pelo sistema (início ou último checkpoint). Carregar um slot também atualiza o autosave, sem modificar o arquivo do slot manual.
+- Os dados são criptografados e verificados contra alterações acidentais. A chave está dentro do jogo e não deve ser considerada proteção contra engenharia reversa.
+- Compatibilidade: se existir save0.dat de uma versão antiga e ainda não existir autosave.dat, o sistema copia o arquivo antigo para autosave.dat. save1.dat continua sendo reconhecido como Slot 1. Os arquivos antigos não são apagados.
 
+TESTE SUGERIDO
+1. Inicie uma partida e avance até um checkpoint.
+2. Abra Pausa > Salvar Jogo e salve no Slot 1.
+3. Avance até outro checkpoint e salve no Slot 2.
+4. Carregue o Slot 1 e confirme que o progresso retorna ao primeiro checkpoint.
+5. Apague o Slot 2 e confirme que o Slot 1 continua disponível.
+6. Feche e reabra o jogo para testar Continuar usando o autosave.
