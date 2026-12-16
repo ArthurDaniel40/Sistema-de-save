@@ -25,7 +25,9 @@ public class Jogo : MonoBehaviour
         if (Atual && Atual != this) { Destroy(gameObject); return; }
         Atual = this;
         DontDestroyOnLoad(gameObject);
-        if (SceneManager.GetActiveScene().name == "_Boot") Ir("MenuPrincipal");
+
+        if (SceneManager.GetActiveScene().name == "_Boot")
+            Ir("MenuPrincipal");
     }
 
     public void Ir(string cena)
@@ -41,12 +43,27 @@ public class Jogo : MonoBehaviour
         Ir(marco.fase);
     }
 
+    public bool ContinuarAutosave()
+    {
+        var dados = SaveSystem.LerAutosave(out _);
+        if (dados == null)
+            return false;
+
+        marco = dados;
+        copiaPendente = null;
+        Ir(marco.fase);
+        return true;
+    }
+
+    // Slots manuais: somente de 1 a 3.
     public bool Carregar(int slot)
     {
-        var dados = SaveSystem.Ler(slot, out var bytes);
-        if (dados == null) return false;
+        var dados = SaveSystem.LerSlot(slot, out var bytes);
+        if (dados == null)
+            return false;
+
         marco = dados;
-        copiaPendente = slot == 1 ? bytes : null;
+        copiaPendente = bytes;
         Ir(marco.fase);
         return true;
     }
@@ -55,6 +72,8 @@ public class Jogo : MonoBehaviour
     {
         var bytes = copiaPendente;
         copiaPendente = null;
-        return bytes == null || SaveSystem.Salvar(marco, false, bytes);
+
+        // Ao carregar um slot manual, atualiza o autosave sem alterar o slot original.
+        return bytes == null || SaveSystem.SalvarAutosave(marco, bytes);
     }
 }
