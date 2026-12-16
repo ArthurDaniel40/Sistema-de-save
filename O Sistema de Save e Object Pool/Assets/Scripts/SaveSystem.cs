@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 using System.Security.Cryptography;
+using System.Globalization;
 using UnityEngine;
 
 [Serializable]
@@ -11,14 +12,20 @@ public class SaveData
     public bool checkpoint, final;
     public int pontos;
     public string[] coletadas = Array.Empty<string>();
+    public string salvoEm;
 
     public SaveData(string nome) { fase = nome; }
 }
 
-// Criptografia local para desencorajar edições casuais. A chave faz parte do jogo.
+// O autosave continua em save0.dat. Os três slots manuais usam save1.dat,
+// save2.dat e save3.dat. O save manual existente continua no Slot 1.
 public static class SaveSystem
 {
+    private const int QuantidadeSlots = 3;
+
     static string Arquivo(int slot) => Path.Combine(Application.persistentDataPath, $"save{slot}.dat");
+    static bool SlotValido(int slot) => slot >= 1 && slot <= QuantidadeSlots;
+
     static byte[] Chave(string uso)
     {
         using var hash = SHA256.Create();
@@ -43,7 +50,7 @@ public static class SaveSystem
 
     public static string Decifrar(byte[] dados)
     {
-        if (dados.Length < 64) throw new InvalidDataException();
+        if (dados == null || dados.Length < 64) throw new InvalidDataException();
         using var mac = new HMACSHA256(Chave("mac"));
         int fim = dados.Length - 32;
         var tag = mac.ComputeHash(dados, 0, fim);
@@ -65,8 +72,11 @@ public static class SaveSystem
         else File.Move(temp, destino);
     }
 
+    // Usado pela fase para checkpoints e autosave. O parâmetro manual é mantido
+    // para compatibilidade com chamadas antigas do projeto.
     public static bool Salvar(SaveData dados, bool manual = false, byte[] copia = null)
     {
+        if (dados == null) return false;
         try
         {
             var bytes = copia ?? Cifrar(JsonUtility.ToJson(dados));
@@ -77,17 +87,77 @@ public static class SaveSystem
         catch (Exception e) { Debug.LogWarning(e.Message); return false; }
     }
 
+    public static SaveData LerAutosave(out byte[] bytes) => Ler(0, out bytes);
+
+    public static SaveData LerSlot(int slot, out byte[] bytes)
+    {
+        if (!SlotValido(slot))
+        {
+            bytes = null;
+            return null;
+        }
+        return Ler(slot, out bytes);
+    }
+
+    public static bool SalvarSlot(int slot, SaveData dados)
+    {
+        if (!SlotValido(slot) || dados == null) return false;
+        try
+        {
+            dados.salvoEm = DateTime.Now.ToString("o", CultureInfo.InvariantCulture);
+            Gravar(slot, Cifrar(JsonUtility.ToJson(dados)));
+            return true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"Falha ao gravar Slot {slot}: {e.Message}");
+            return false;
+        }
+    }
+
+    public static bool SlotTemArquivo(int slot)
+    {
+        return SlotValido(slot) && File.Exists(Arquivo(slot));
+    }
+
+    public static DateTime DataModificacaoSlot(int slot)
+    {
+        if (!SlotTemArquivo(slot)) return DateTime.MinValue;
+        try { return File.GetLastWriteTime(Arquivo(slot)); }
+        catch { return DateTime.MinValue; }
+    }
+
+    public static bool ExcluirSlot(int slot)
+    {
+        if (!SlotValido(slot)) return false;
+        try
+        {
+            string caminho = Arquivo(slot);
+            if (File.Exists(caminho)) File.Delete(caminho);
+            return true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"Falha ao excluir Slot {slot}: {e.Message}");
+            return false;
+        }
+    }
+
     public static SaveData Ler(int slot, out byte[] bytes)
     {
         bytes = null;
         try
         {
-            if (!File.Exists(Arquivo(slot))) return null;
+            if (slot < 0 || slot > QuantidadeSlots || !File.Exists(Arquivo(slot))) return null;
             bytes = File.ReadAllBytes(Arquivo(slot));
             var d = JsonUtility.FromJson<SaveData>(Decifrar(bytes));
-            if (d == null || d.coletadas == null || (d.fase != "Fase01" && d.fase != "Fase02")) return null;
+            if (d == null || d.coletadas == null || (d.fase != "Fase01" && d.fase != "Fase02"))
+            {
+                bytes = null;
+                return null;
+            }
             return d;
         }
-        catch (Exception e) { Debug.LogWarning(e.Message); return null; }
+        catch (Exception e) { Debug.LogWarning(e.Message); bytes = null; return null; }
     }
 }
