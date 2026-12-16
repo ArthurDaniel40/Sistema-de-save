@@ -74,7 +74,7 @@ public class InterfaceJogo : MonoBehaviour
         var raiz = new GameObject("Menu de Slots", typeof(RectTransform), typeof(Canvas),
             typeof(CanvasScaler), typeof(GraphicRaycaster));
         raiz.layer = 5;
-        raiz.transform.SetParent(transform, false);
+        // Canvas em nível de cena para garantir dimensões de tela cheia.
         canvasSlots = raiz;
 
         var canvas = raiz.GetComponent<Canvas>();
