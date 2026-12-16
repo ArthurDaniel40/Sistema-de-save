@@ -26,6 +26,10 @@ O jogo possui um autosave independente e três espaços de salvamento manual.
 - Os dados são criptografados e verificados contra alterações acidentais. A chave está dentro do jogo e não deve ser considerada proteção contra engenharia reversa.
 - Compatibilidade: se existir save0.dat de uma versão antiga e ainda não existir autosave.dat, o sistema copia o arquivo antigo para autosave.dat. save1.dat continua sendo reconhecido como Slot 1. Os arquivos antigos não são apagados.
 
+- Menu de slots editável: nas cenas MenuPrincipal e GUI, expanda Canvas > Menu de Slots. O objeto começa desativado (ícone/cor cinza na Hierarchy), mas seus filhos continuam disponíveis para edição. Painel Principal contém Título do Menu, Descrição do Menu, Cartão Slot 01, Cartão Slot 02, Cartão Slot 03, Mensagem de Status e Botão Voltar. Cada cartão contém seus textos e botões próprios. Fundo da Confirmação e Painel de Confirmação controlam a janela de confirmação.
+- Para alterar aparência, selecione os objetos e edite Rect Transform, Image e Text no Inspector. O componente Save Slots Menu no objeto Menu de Slots guarda as referências dos textos e botões; evite apagar esses componentes ou deixar referências vazias. Os textos de estado e os dados dos slots são atualizados pelo código durante o jogo.
+- O menu existe separadamente nas cenas MenuPrincipal e GUI. Faça as mesmas alterações nas duas cenas se quiser manter a aparência idêntica.
+
 TESTE SUGERIDO
 1. Inicie uma partida e avance até um checkpoint.
 2. Abra Pausa > Salvar Jogo e salve no Slot 1.
