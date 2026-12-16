@@ -1,0 +1,20 @@
+CORRIDA DE MOEDAS
+
+Abra Cenas/_Boot e dê Play. As cenas de jogo também podem ser abertas para testar isoladamente.
+WASD ou setas para mover, Espaço para pular, Shift para correr, F ou clique esquerdo para atirar. Segure para repetir. P abre e fecha a pausa. Enter avança na vitória.
+
+EDIÇÃO COM O JOGO PARADO
+Cenas/Fase01 e Fase02
+- Plataformas > Ilha. Mova o grupo para levar o piso e as bordas juntos. Mova também as moedas e zonas correspondentes.
+- Moedas. Duplique e posicione os prefabs. Cada moeda precisa de nome único na fase ou de um identificador único no componente Moeda. Se alterar um identificador antigo, o save anterior não reconhecerá a moeda.
+- Zonas > Início, Checkpoint e Vitória. Mova o grupo inteiro. O BoxCollider filho determina a largura e o centro. Deixe a base da área no nível do piso.
+- Gerenciador da fase. Referências das zonas e altura de queda. Proxima Fase vazio significa encerramento.
+- Robô. Velocidade, corrida, câmera, altura de salto e intervalo entre disparos. O filho Saída do disparo controla a origem.
+- Dados/Pequena e Grande. Altere pontos e acertos. Prefabs/Projetil controla a velocidade.
+- Cenas/MenuPrincipal e GUI > Canvas. Edite os textos, imagens e RectTransforms. Ative temporariamente Pausa ou Vitória para editar os painéis da GUI. No Play o script controla sua visibilidade. Os botões são vinculados por InterfaceJogo em EventSystem.
+- Assets/InputSystem_Actions > Player controla movimento, pulo, corrida e ataque. F é uma ligação adicional em Robo.cs. Pausa e avanço estão em Fase.cs.
+
+SAVE
+save0.dat e save1.dat em Application.persistentDataPath. O manual grava o início ou o último checkpoint, mesmo depois de novas coletas. Novo Jogo começa do zero sem apagar o slot manual. Ao vencer a primeira fase o autosave aponta para o início da segunda. Na vitória final ele registra o placar e reabre o encerramento. A chave local protege contra edição casual.
+Teste na primeira fase: pegue uma pequena e uma grande, cruze a faixa azul, pegue mais uma e salve na pausa. Carregue na mesma fase. Confira 2 moedas, 4 pontos e reaparecimento da moeda posterior. Caia, feche e reabra para testar o autosave. A faixa verde conclui a fase.
+
