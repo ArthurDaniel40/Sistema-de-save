@@ -248,11 +248,10 @@ public class InterfaceJogo : MonoBehaviour
         if (dialogoSlots)
             Destroy(dialogoSlots);
 
-        dialogoSlots = new GameObject("Confirmação", typeof(RectTransform));
-        dialogoSlots.transform.SetParent(canvasSlots.transform, false);
-
-        var fundo = CriarImagem(dialogoSlots.transform, "Escurecimento",
+        // A camada de confirmação ocupa todo o Canvas, não apenas um RectTransform 100x100.
+        var fundo = CriarImagem(canvasSlots.transform, "Confirmação - Escurecimento",
             Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0.68f), true);
+        dialogoSlots = fundo.gameObject;
 
         var popup = CriarImagem(fundo, "Caixa de confirmação", Vector2.zero,
             new Vector2(520, 245), new Color(0.055f, 0.085f, 0.12f, 1f), false);
